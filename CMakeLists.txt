@@ -1,9 +1,7 @@
 cmake_minimum_required (VERSION 4.2.0 FATAL_ERROR)
 
 # Shared base of the tiny Win32 tools: no C runtime, own entry point (the tool defines appMain, see NoCrt.h).
-# The sources compile inside the tool, with its flags:
-#   add_subdirectory (ultra-tiny)
-#   target_link_libraries (<tool> PRIVATE ultra-tiny)
+# The sources compile inside the tool, with its flags: add_subdirectory (ultra-tiny), then link ultra-tiny PRIVATE
 add_library (ultra-tiny INTERFACE)
 
 target_sources (ultra-tiny INTERFACE

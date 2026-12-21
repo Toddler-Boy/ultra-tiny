@@ -5,8 +5,7 @@
 //-----------------------------------------------------------------------------
 
 // Keeps the exe current from its GitHub releases: once a day, or when asked, a background thread compares the latest
-// release tag ("v1.2.3") with the running version, downloads the newer exe and puts it in place of the running one.
-// Needs only Win32 (winhttp, advapi32), no C runtime
+// release tag ("v1.2.3") with the running version, downloads the newer exe and puts it in place of the running one
 
 namespace updater
 {

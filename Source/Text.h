@@ -24,7 +24,7 @@ namespace text
 		return lstrlenW ( text ) >= length && CompareStringOrdinal ( text, length, prefix, length, FALSE ) == CSTR_EQUAL;
 	}
 
-	// Ignores case, device IDs come back in mixed case
+	// Ignores case
 	inline bool contains ( const wchar_t* text, const wchar_t* part )
 	{
 		const auto	length = lstrlenW ( part );
