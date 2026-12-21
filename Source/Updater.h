@@ -22,8 +22,8 @@ namespace updater
 	{
 		const wchar_t*	repository;		// "owner/name" on GitHub
 		const wchar_t*	asset;			// the exe's file name in a release
+		const wchar_t*	appName;		// for messages; HKCU\Software\<appName> keeps the time of the last check
 		const wchar_t*	version;		// the running version, "1.2.3"
-		const wchar_t*	registryKey;	// HKCU key that keeps the time of the last check
 		HWND			window;
 		UINT			message;		// posted after every check: wParam = Result, lParam = 1 when checkNow () asked for it
 	};
@@ -32,6 +32,9 @@ namespace updater
 	void start ( const Config& config );
 
 	void checkNow ();
+
+	// Tells the user how a check they asked for ended; nothing for Result::installed
+	void showResult ( Result result );
 
 	// After Result::installed: starts the new exe. The caller releases what a second instance must not find and quits
 	void restart ();

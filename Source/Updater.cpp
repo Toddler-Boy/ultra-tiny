@@ -210,11 +210,18 @@ namespace
 		return ULONGLONG ( time.dwHighDateTime ) << 32 | time.dwLowDateTime;
 	}
 
+	std::array<wchar_t, 128> appKey ()
+	{
+		auto	key = std::array<wchar_t, 128> {};
+		wsprintfW ( key.data (), L"Software\\%.100s", config.appName );
+		return key;
+	}
+
 	[[ nodiscard ]] bool isDue ()
 	{
 		auto	checked = ULONGLONG ( 0 );
 		auto	size = DWORD ( sizeof ( checked ) );
-		return RegGetValueW ( HKEY_CURRENT_USER, config.registryKey, checkedValue, RRF_RT_REG_QWORD, nullptr, &checked, &size ) != ERROR_SUCCESS
+		return RegGetValueW ( HKEY_CURRENT_USER, appKey ().data (), checkedValue, RRF_RT_REG_QWORD, nullptr, &checked, &size ) != ERROR_SUCCESS
 			   || now () - checked >= checkInterval;
 	}
 
@@ -235,7 +242,7 @@ namespace
 				if ( result != updater::Result::unreachable )
 				{
 					const auto	checked = now ();
-					RegSetKeyValueW ( HKEY_CURRENT_USER, config.registryKey, checkedValue, REG_QWORD, &checked, sizeof ( checked ) );
+					RegSetKeyValueW ( HKEY_CURRENT_USER, appKey ().data (), checkedValue, REG_QWORD, &checked, sizeof ( checked ) );
 				}
 
 				PostMessageW ( config.window, config.message, WPARAM ( result ), asked ? 1 : 0 );
@@ -259,6 +266,21 @@ void updater::start ( const Config& newConfig )
 void updater::checkNow ()
 {
 	SetEvent ( wake );
+}
+
+void updater::showResult ( Result result )
+{
+	auto	message = std::array<wchar_t, 256> {};
+	switch ( result )
+	{
+		case Result::installed:			return;
+		case Result::upToDate:			wsprintfW ( message.data (), L"%.50s %.20s is the latest version.", config.appName, config.version );			break;
+		case Result::unreachable:		wsprintfW ( message.data (), L"GitHub could not be reached." );													break;
+		case Result::downloadFailed:	wsprintfW ( message.data (), L"The new version could not be downloaded." );										break;
+		case Result::replaceFailed:		wsprintfW ( message.data (), L"The new version could not be put in place of %.100s.", config.asset );			break;
+	}
+
+	MessageBoxW ( config.window, message.data (), config.appName, MB_OK | MB_SETFOREGROUND | ( result == Result::upToDate ? MB_ICONINFORMATION : MB_ICONWARNING ) );
 }
 
 void updater::restart ()

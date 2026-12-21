@@ -35,6 +35,23 @@ namespace text
 		return false;
 	}
 
+	// The command line after the program name, quoted or not
+	inline const wchar_t* arguments ()
+	{
+		auto*	text = GetCommandLineW ();
+		if ( *text == L'"' )
+		{
+			for ( ++text; *text != 0 && *text != L'"'; ++text );
+			if ( *text == L'"' )
+				++text;
+		}
+		else
+			for ( ; *text != 0 && *text != L' '; ++text );
+
+		for ( ; *text == L' '; ++text );
+		return text;
+	}
+
 	// Steps through a REG_MULTI_SZ style list: strings separated by one zero, ended by two
 	inline const wchar_t* next ( const wchar_t* item )
 	{
