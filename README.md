@@ -20,6 +20,13 @@ target_link_libraries (myTool PRIVATE ultra-tiny)
 
 The target brings the compile and link settings for a build without C runtime. Needs clang-cl (Visual Studio with the Clang toolset).
 
+A tool that keeps the C runtime links only the updater:
+
+```
+add_subdirectory (ultra-tiny)
+target_link_libraries (myTool PRIVATE ultra-tiny-updater)
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
