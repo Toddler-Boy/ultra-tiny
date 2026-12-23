@@ -225,25 +225,37 @@ namespace
 			   || now () - checked >= checkInterval;
 	}
 
+	updater::Result checkAndRemember ()
+	{
+		const auto	result = check ();
+		if ( result != updater::Result::unreachable )
+		{
+			const auto	checked = now ();
+			RegSetKeyValueW ( HKEY_CURRENT_USER, appKey ().data (), checkedValue, REG_QWORD, &checked, sizeof ( checked ) );
+		}
+
+		return result;
+	}
+
+	// The version this one replaced, its process is gone by now
+	void deleteReplaced ()
+	{
+		DeleteFileW ( Paths ().replaced.data () );
+	}
+
 	DWORD WINAPI run ( void* )
 	{
 		SetThreadPriority ( GetCurrentThread (), THREAD_PRIORITY_BELOW_NORMAL );
 
 		auto	asked = WaitForSingleObject ( wake, startDelayMilliseconds ) == WAIT_OBJECT_0;
 
-		// The version this one replaced, its process is gone by now
-		DeleteFileW ( Paths ().replaced.data () );
+		deleteReplaced ();
 
 		for ( ;; )
 		{
 			if ( asked || isDue () )
 			{
-				const auto	result = check ();
-				if ( result != updater::Result::unreachable )
-				{
-					const auto	checked = now ();
-					RegSetKeyValueW ( HKEY_CURRENT_USER, appKey ().data (), checkedValue, REG_QWORD, &checked, sizeof ( checked ) );
-				}
+				const auto	result = checkAndRemember ();
 
 				PostMessageW ( config.window, config.message, WPARAM ( result ), asked ? 1 : 0 );
 				if ( result == updater::Result::installed )
@@ -266,6 +278,15 @@ void updater::start ( const Config& newConfig )
 void updater::checkNow ()
 {
 	SetEvent ( wake );
+}
+
+void updater::checkOnce ( const Config& newConfig )
+{
+	config = newConfig;
+
+	Sleep ( startDelayMilliseconds );
+	deleteReplaced ();
+	checkAndRemember ();
 }
 
 void updater::showResult ( Result result )

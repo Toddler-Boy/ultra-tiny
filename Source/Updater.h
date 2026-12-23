@@ -33,6 +33,10 @@ namespace updater
 
 	void checkNow ();
 
+	// Instead of start (), for a run at logon that exits by itself: one silent check on the calling thread, after the
+	// network had time to come up. Config::window and message are not used
+	void checkOnce ( const Config& config );
+
 	// Tells the user how a check they asked for ended; nothing for Result::installed
 	void showResult ( Result result );
 
